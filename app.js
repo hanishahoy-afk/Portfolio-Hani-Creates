@@ -15,6 +15,12 @@ document.addEventListener("DOMContentLoaded", () => {
     currentLang = "en";
   }
 
+  // Invalidate stale localStorage project cache when data.js version updates
+  if (PORTFOLIO_CONFIG.dataVersion && localStorage.getItem("hani_data_version") !== PORTFOLIO_CONFIG.dataVersion) {
+    localStorage.removeItem("hani_dynamic_projects");
+    localStorage.setItem("hani_data_version", PORTFOLIO_CONFIG.dataVersion);
+  }
+
   initAmbientCanvas();
   initLanguageSwitcher();
   initCustomToggles();
@@ -285,7 +291,8 @@ function syncWithLaravelApi() {
   })
   .then(res => res.json())
   .then(data => {
-    if (data && data.success && Array.isArray(data.data) && data.data.length > 0) {
+    const embeddedCount = (PORTFOLIO_CONFIG.projects || []).length;
+    if (data && data.success && Array.isArray(data.data) && data.data.length >= embeddedCount) {
       console.log("⚡ Connected to Laravel 11 Backend API:", data.data.length, "projects synchronized.");
       const laravelProjects = data.data.map(p => ({
         id: p.id,
@@ -950,11 +957,84 @@ function showToast(msg, isError = false) {
 }
 
 // =====================================================================
-// 9. AMBIENT COSMIC PARTICLES CANVAS (CLEAN STUDIO MATTE THEME)
+// 9. AMBIENT COSMIC PARTICLES CANVAS (60FPS SMOOTH & EYE-COMFORT)
 // =====================================================================
 function initAmbientCanvas() {
-  // Disabled for calm, eye-comfort matte dark studio aesthetic
-  return;
+  const canvas = document.getElementById("ambientCanvas");
+  if (!canvas) return;
+
+  const ctx = canvas.getContext("2d");
+  let width = (canvas.width = window.innerWidth);
+  let height = (canvas.height = window.innerHeight);
+
+  window.addEventListener("resize", () => {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+  });
+
+  const particleCount = Math.min(Math.max(Math.floor(window.innerWidth / 22), 32), 65);
+  const particles = [];
+
+  for (let i = 0; i < particleCount; i++) {
+    const tonePick = Math.random();
+    let colorPrefix = "rgba(255, 255, 255, ";
+    if (tonePick < 0.45) {
+      colorPrefix = "rgba(225, 29, 72, ";
+    } else if (tonePick < 0.8) {
+      colorPrefix = "rgba(245, 158, 11, ";
+    }
+
+    particles.push({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      vx: (Math.random() - 0.5) * 0.45,
+      vy: (Math.random() - 0.5) * 0.45 - 0.08,
+      radius: Math.random() * 2.0 + 0.9,
+      color: colorPrefix,
+      alpha: Math.random() * 0.35 + 0.18
+    });
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, width, height);
+
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+
+      if (p.x < 0) p.x = width;
+      if (p.x > width) p.x = 0;
+      if (p.y < 0) p.y = height;
+      if (p.y > height) p.y = 0;
+
+      // Subtle connecting lines between nearby particles
+      for (let j = i + 1; j < particles.length; j++) {
+        const q = particles[j];
+        const dx = p.x - q.x;
+        const dy = p.y - q.y;
+        const distSq = dx * dx + dy * dy;
+        if (distSq < 15000) {
+          const lineAlpha = (1 - distSq / 15000) * 0.09;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(q.x, q.y);
+          ctx.strokeStyle = `rgba(244, 63, 94, ${lineAlpha.toFixed(3)})`;
+          ctx.lineWidth = 0.8;
+          ctx.stroke();
+        }
+      }
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+      ctx.fillStyle = p.color + p.alpha + ")";
+      ctx.fill();
+    }
+
+    requestAnimationFrame(animate);
+  }
+
+  animate();
 }
 
 // =====================================================================
