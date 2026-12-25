@@ -403,9 +403,11 @@ section[id] {
 }
 
 /* =====================================================================
- * FORMS, INPUTS & VALIDATION (SHAKE & GLOW)
+ * FORMS, INPUTS & VALIDATION (SCOPED TO #orderForm SO CHATBOT/WIDGETS STAY CLEAN)
  * ===================================================================== */
-input, select, textarea {
+#orderForm input,
+#orderForm select,
+#orderForm textarea {
   background-color: #171620 !important;
   color: #ffffff !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
@@ -415,11 +417,14 @@ input, select, textarea {
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-input::placeholder, textarea::placeholder {
+#orderForm input::placeholder,
+#orderForm textarea::placeholder {
   color: #71717a !important;
 }
 
-input:focus, select:focus, textarea:focus {
+#orderForm input:focus,
+#orderForm select:focus,
+#orderForm textarea:focus {
   border-color: rgba(255, 255, 255, 0.3) !important;
   outline: none;
   box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.08) !important;
@@ -431,6 +436,9 @@ input:focus, select:focus, textarea:focus {
   40%, 80% { transform: translateX(6px); }
 }
 
+#orderForm input.input-error,
+#orderForm select.input-error,
+#orderForm textarea.input-error,
 .input-error {
   border-color: #f43f5e !important;
   box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.25) !important;
